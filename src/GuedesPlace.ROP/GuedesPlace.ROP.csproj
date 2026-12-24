@@ -5,6 +5,33 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
+    <PackageId>GuedesPlace.ROP</PackageId>
+    <RootNamespace>GuedesPlace.ROP</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>Christian Güdemann</Authors>
+    <Company>GuedesPlace</Company>
+    <Description>Leichtgewichtige Railway-Oriented-Programming-Pipeline für C# mit synchronen und asynchronen Operationen.</Description>
+    <Copyright>Copyright (c) Christian Güdemann</Copyright>
+    <PackageTags>ROP;Railway-Oriented-Programming;Result;Pipeline;Functional</PackageTags>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/GuedesPlace/ROP.NET.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
 </Project>

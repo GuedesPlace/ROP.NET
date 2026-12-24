@@ -1,0 +1,49 @@
+name: Publish NuGet
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-nuget
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build, package and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore
+        run: dotnet restore ROP.NET.slnx
+
+      - name: Build
+        run: dotnet build ROP.NET.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ROP.NET.slnx --configuration Release --no-build
+
+      - name: Pack
+        run: dotnet pack src/GuedesPlace.ROP/GuedesPlace.ROP.csproj --configuration Release --no-build --output artifacts
+
+      - name: Publish symbols and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet nuget push "artifacts/*.nupkg" \
+            --api-key "${{ secrets.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
