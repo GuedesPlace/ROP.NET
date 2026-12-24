@@ -49,6 +49,35 @@ var result = Result<int>.Success(10)
     .Ensure(value => value > 0, "Der Wert muss positiv sein");
 ```
 
+### `ConditionalEnsure`
+
+Prüft zuerst eine Bedingung. Nur wenn diese erfüllt ist, wird mit `Ensure` eine
+zusätzliche Prüfung ausgewertet. Das ist beispielsweise sinnvoll, wenn Felder
+eines Business-Objekts je nach Status unterschiedlich erforderlich sind:
+
+```csharp
+var result = Result<Order>.Success(order)
+    .ConditionalEnsure(
+        value => value.Status == OrderStatus.Submitted,
+        value => !string.IsNullOrWhiteSpace(value.Reference),
+        "Eine Referenz ist für eingereichte Aufträge erforderlich");
+```
+
+Ist die Bedingung nicht erfüllt, bleibt das Ergebnis unverändert und das
+Prädikat wird nicht ausgeführt.
+
+Die Bedingung und das Sicherungsprädikat können jeweils synchron oder asynchron
+ausgeführt werden:
+
+```csharp
+var result = await Task.FromResult(Result<Order>.Success(order))
+    .ConditionalEnsure(
+        value => Task.FromResult(value.Status == OrderStatus.Submitted),
+        value => Task.FromResult(
+            !string.IsNullOrWhiteSpace(value.Reference)),
+        "Eine Referenz ist für eingereichte Aufträge erforderlich");
+```
+
 ### `Map`
 
 Transformiert den erfolgreichen Wert in einen anderen Wert oder Typ:

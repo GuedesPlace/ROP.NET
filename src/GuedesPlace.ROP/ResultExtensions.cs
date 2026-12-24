@@ -211,6 +211,126 @@ public static class ResultExtensions
     }
 
     /// <summary>
+    /// Führt die Prüfung mit <paramref name="predicate"/> nur aus, wenn <paramref name="condition"/> für den enthaltenen Wert true ergibt.
+    /// Bei Nichterfüllung der Bedingung bleibt das Ergebnis unverändert.
+    /// </summary>
+    public static Result<T> ConditionalEnsure<T>(
+        this Result<T> result,
+        Func<T?, bool> condition,
+        Func<T?, bool> predicate,
+        string error)
+    {
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        if (!condition(result.Value))
+        {
+            return result;
+        }
+
+        return result.Ensure(predicate, error);
+    }
+
+    public static async Task<Result<T>> ConditionalEnsure<T>(
+        this Task<Result<T>> resultTask,
+        Func<T?, bool> condition,
+        Func<T?, bool> predicate,
+        string error)
+    {
+        var result = await resultTask;
+        return result.ConditionalEnsure(condition, predicate, error);
+    }
+
+    public static async Task<Result<T>> ConditionalEnsure<T>(
+        this Result<T> result,
+        Func<T?, Task<bool>> condition,
+        Func<T?, bool> predicate,
+        string error)
+    {
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        if (!await condition(result.Value))
+        {
+            return result;
+        }
+
+        return result.Ensure(predicate, error);
+    }
+
+    public static async Task<Result<T>> ConditionalEnsure<T>(
+        this Task<Result<T>> resultTask,
+        Func<T?, Task<bool>> condition,
+        Func<T?, bool> predicate,
+        string error)
+    {
+        var result = await resultTask;
+        return await result.ConditionalEnsure(condition, predicate, error);
+    }
+
+    public static async Task<Result<T>> ConditionalEnsure<T>(
+        this Result<T> result,
+        Func<T?, bool> condition,
+        Func<T?, Task<bool>> predicate,
+        string error)
+    {
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        if (!condition(result.Value))
+        {
+            return result;
+        }
+
+        return await result.Ensure(predicate, error);
+    }
+
+    public static async Task<Result<T>> ConditionalEnsure<T>(
+        this Task<Result<T>> resultTask,
+        Func<T?, bool> condition,
+        Func<T?, Task<bool>> predicate,
+        string error)
+    {
+        var result = await resultTask;
+        return await result.ConditionalEnsure(condition, predicate, error);
+    }
+
+    public static async Task<Result<T>> ConditionalEnsure<T>(
+        this Result<T> result,
+        Func<T?, Task<bool>> condition,
+        Func<T?, Task<bool>> predicate,
+        string error)
+    {
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        if (!await condition(result.Value))
+        {
+            return result;
+        }
+
+        return await result.Ensure(predicate, error);
+    }
+
+    public static async Task<Result<T>> ConditionalEnsure<T>(
+        this Task<Result<T>> resultTask,
+        Func<T?, Task<bool>> condition,
+        Func<T?, Task<bool>> predicate,
+        string error)
+    {
+        var result = await resultTask;
+        return await result.ConditionalEnsure(condition, predicate, error);
+    }
+
+    /// <summary>
     /// Führt eine Nebenwirkung <paramref name="action"/> auf dem enthaltenen Wert aus, falls das Ergebnis erfolgreich ist.
     /// Das Ergebnis selbst bleibt unverändert erhalten.
     /// </summary>
