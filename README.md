@@ -33,7 +33,88 @@ else
 }
 ```
 
-Async-Pipelines werden über `Task<Result<T>>` und async Callback-Overloads unterstützt.
+## Erweiterungsmethoden
+
+Alle Erweiterungsmethoden arbeiten nur mit erfolgreichen Ergebnissen. Bei einem
+Fehler werden nachfolgende Operationen nicht ausgeführt und der Fehler sowie eine
+vorhandene Exception werden weitergegeben.
+
+### `Ensure`
+
+Prüft den enthaltenen Wert gegen eine Bedingung und erzeugt bei Nichterfüllung
+einen Fehler:
+
+```csharp
+var result = Result<int>.Success(10)
+    .Ensure(value => value > 0, "Der Wert muss positiv sein");
+```
+
+### `Map`
+
+Transformiert den erfolgreichen Wert in einen anderen Wert oder Typ:
+
+```csharp
+var result = Result<int>.Success(5)
+    .Map(value => $"Ergebnis: {value * 10}");
+```
+
+### `Bind`
+
+Verknüpft eine Operation, die selbst ein `Result<T>` zurückgibt. `Bind` eignet
+sich insbesondere für Operationen, die fehlschlagen können:
+
+```csharp
+var result = Result<int>.Success(5)
+    .Bind(value => value < 100
+        ? Result<string>.Success(value.ToString())
+        : Result<string>.Failure("Der Wert ist zu groß"));
+```
+
+### `If`
+
+Führt eine Operation nur aus, wenn die Bedingung erfüllt ist. Bei einer nicht
+erfüllten Bedingung wird dasselbe Ergebnis unverändert zurückgegeben:
+
+```csharp
+var result = Result<int>.Success(100)
+    .If(
+        value => value >= 100,
+        value => Result<int>.Success(value * 2));
+```
+
+### `Tap`
+
+Führt eine Nebenwirkung auf dem erfolgreichen Wert aus, ohne das Ergebnis zu
+verändern:
+
+```csharp
+var result = Result<string>.Success("Gespeichert")
+    .Tap(value => Console.WriteLine(value));
+```
+
+## Asynchrone Pipelines
+
+Jede Methode unterstützt die Kombination aus einem asynchronen Ergebnis und
+einem synchronen oder asynchronen Callback:
+
+```csharp
+var result = await Task.FromResult(Result<int>.Success(5))
+    .Ensure(
+        value => Task.FromResult(value > 0),
+        "Der Wert muss positiv sein")
+    .Map(value => Task.FromResult(value * 10))
+    .Bind(value => Task.FromResult(
+        Result<string>.Success($"Ergebnis: {value}")))
+    .Tap(value =>
+    {
+        Console.WriteLine(value);
+        return Task.CompletedTask;
+    });
+```
+
+Ausnahmen in Callbacks werden nicht abgefangen. Sie werden unverändert ausgelöst.
+Im Feld `Exception` gespeicherte Exceptions bleiben beim Weiterreichen eines
+fehlgeschlagenen Ergebnisses erhalten.
 
 ## Lizenz
 
