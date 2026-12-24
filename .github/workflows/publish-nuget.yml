@@ -2,9 +2,8 @@ name: Publish NuGet
 
 on:
   push:
-    branches:
-      - main
-  workflow_dispatch:
+    tags:
+      - 'v*.*.*'
 
 permissions:
   contents: read
@@ -17,6 +16,9 @@ jobs:
   publish:
     name: Build, package and publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -35,15 +37,26 @@ jobs:
       - name: Test
         run: dotnet test ROP.NET.slnx --configuration Release --no-build
 
-      - name: Pack
-        run: dotnet pack src/GuedesPlace.ROP/GuedesPlace.ROP.csproj --configuration Release --no-build --output artifacts
-
-      - name: Publish symbols and package
+      - name: Verify release version
         shell: bash
         run: |
           set -euo pipefail
-          dotnet nuget push "artifacts/*.nupkg" \
-            --api-key "${{ secrets.NUGET_API_KEY }}" \
-            --source https://api.nuget.org/v3/index.json \
-            --skip-duplicate
+          package_version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/GuedesPlace.ROP/GuedesPlace.ROP.csproj)"
+          tag_version="${GITHUB_REF_NAME#v}"
+          if [[ "$tag_version" != "$package_version" ]]; then
+            echo "::error::Tag version $tag_version does not match package version $package_version."
+            exit 1
+          fi
+
+      - name: Pack
+        run: dotnet pack src/GuedesPlace.ROP/GuedesPlace.ROP.csproj --configuration Release --no-build --output artifacts
+
+      - name: NuGet login (OIDC to temporary API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push package and symbols
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
