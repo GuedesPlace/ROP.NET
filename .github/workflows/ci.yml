@@ -23,8 +23,13 @@ jobs:
     name: Secret Scan
     runs-on: ubuntu-latest
     steps:
+      - name: Configure git object format
+        run: git config --global init.defaultObjectFormat sha256
+
       - uses: actions/checkout@v5
         with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 0
 
       - name: Install gitleaks
@@ -47,7 +52,13 @@ jobs:
     name: Build and Tests
     runs-on: ubuntu-latest
     steps:
+      - name: Configure git object format
+        run: git config --global init.defaultObjectFormat sha256
+
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -75,7 +86,13 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
+      - name: Configure git object format
+        run: git config --global init.defaultObjectFormat sha256
+
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
 
       - uses: actions/dependency-review-action@v4
         with:
@@ -89,7 +106,13 @@ jobs:
       contents: read
       security-events: write
     steps:
+      - name: Configure git object format
+        run: git config --global init.defaultObjectFormat sha256
+
       - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
 
       - uses: actions/setup-dotnet@v4
         with:
